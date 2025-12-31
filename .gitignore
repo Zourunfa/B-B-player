@@ -1,0 +1,74 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dependencies
+node_modules
+.pnp
+.pnp.js
+
+# Build outputs
+dist
+dist-ssr
+build
+*.local
+
+# Tauri
+src-tauri/target
+src-tauri/WixTools
+
+# Testing
+coverage
+*.lcov
+.nyc_output
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+*.swp
+*~
+
+# OS files
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+.cache
+
+# Music files (optional - uncomment if you don't want to commit music files)
+# public/mp3/*.mp3
+# public/mp3/*.flac
+# public/mp3/*.wav
+# public/mp3/*.ogg
+# public/mp3/*.ncm
+# !public/mp3/playlist.json
+# !public/mp3/README.md
+
+# Lock files (keep one, ignore others)
+# Uncomment based on your package manager
+# package-lock.json
+# yarn.lock
+# pnpm-lock.yaml
+

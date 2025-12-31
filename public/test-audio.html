@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音频测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #1a1a1a;
+            color: #fff;
+        }
+        .test-section {
+            background: #2a2a2a;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2563eb;
+        }
+        .error {
+            color: #ef4444;
+            margin-top: 10px;
+        }
+        .success {
+            color: #10b981;
+            margin-top: 10px;
+        }
+        audio {
+            width: 100%;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎵 音频文件测试</h1>
+    
+    <div class="test-section">
+        <h2>测试 1: 检查文件列表</h2>
+        <button onclick="testPlaylist()">加载 playlist.json</button>
+        <div id="playlist-result"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试 2: 尝试播放音频</h2>
+        <button onclick="testAudio()">测试播放</button>
+        <div id="audio-result"></div>
+        <audio id="test-audio" controls></audio>
+    </div>
+    
+    <div class="test-section">
+        <h2>测试 3: 检查文件格式</h2>
+        <div id="format-info">
+            <p>当前文件: <code>王菲 - 容易受伤的女人.ncm</code></p>
+            <p class="error">❌ NCM 格式是网易云音乐的加密格式，浏览器无法播放！</p>
+            <p>请将文件转换为 MP3 格式后再试。</p>
+        </div>
+    </div>
+
+    <script>
+        async function testPlaylist() {
+            const result = document.getElementById('playlist-result');
+            try {
+                const response = await fetch('/mp3/playlist.json');
+                const data = await response.json();
+                result.innerHTML = `
+                    <div class="success">
+                        ✅ playlist.json 加载成功<br>
+                        文件列表: ${JSON.stringify(data.files, null, 2)}
+                    </div>
+                `;
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 加载失败: ${error.message}</div>`;
+            }
+        }
+
+        async function testAudio() {
+            const result = document.getElementById('audio-result');
+            const audio = document.getElementById('test-audio');
+            
+            try {
+                const response = await fetch('/mp3/playlist.json');
+                const data = await response.json();
+                
+                if (data.files && data.files.length > 0) {
+                    const firstFile = data.files[0];
+                    const audioPath = `/mp3/${firstFile}`;
+                    
+                    result.innerHTML = `<p>尝试加载: ${audioPath}</p>`;
+                    
+                    audio.src = audioPath;
+                    audio.load();
+                    
+                    audio.addEventListener('loadedmetadata', () => {
+                        result.innerHTML += `<div class="success">✅ 音频元数据加载成功<br>时长: ${audio.duration.toFixed(2)} 秒</div>`;
+                    });
+                    
+                    audio.addEventListener('error', (e) => {
+                        result.innerHTML += `<div class="error">❌ 音频加载失败<br>错误: ${audio.error?.message || '未知错误'}<br><br>如果是 NCM 格式，请先转换为 MP3！</div>`;
+                    });
+                    
+                    // 尝试播放
+                    try {
+                        await audio.play();
+                        result.innerHTML += `<div class="success">✅ 开始播放</div>`;
+                    } catch (playError) {
+                        result.innerHTML += `<div class="error">❌ 播放失败: ${playError.message}</div>`;
+                    }
+                } else {
+                    result.innerHTML = `<div class="error">❌ playlist.json 中没有文件</div>`;
+                }
+            } catch (error) {
+                result.innerHTML = `<div class="error">❌ 测试失败: ${error.message}</div>`;
+            }
+        }
+    </script>
+</body>
+</html>
